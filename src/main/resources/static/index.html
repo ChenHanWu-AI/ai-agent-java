@@ -139,6 +139,10 @@
 
 <script>
     (function() {
+        // 页面加载后直接连接
+        window.addEventListener('load', function() {
+            connectWebSocket();
+        });
         // DOM 元素
         const statusLight = document.getElementById('statusLight');
         const statusText = document.getElementById('statusText');
@@ -184,12 +188,28 @@
             }
         }
 
+        // 从浏览器 cookie 中读取 Raj-main 的 session cookie
+        function getRajCookie() {
+            const cookies = document.cookie.split(';');
+            for (let c of cookies) {
+                c = c.trim();
+                // 匹配 RAJSESSIONID 或 JSESSIONID（兼容旧版）
+                if (c.startsWith('RAJSESSIONID=') || c.startsWith('JSESSIONID=')) {
+                    return c;
+                }
+            }
+            return '';
+        }
+
         // 建立 WebSocket 连接
         function connectWebSocket() {
-            // 自动获取当前主机（IP和端口）
-            const host = window.location.host;  // 例如 192.168.1.100:8080
-            const wsUrl = 'ws://' + host + '/control';
-            addMessage('系统', '正在连接 ' + wsUrl, 'system');
+            const host = window.location.host;
+            const rajcookie = getRajCookie();
+            const wsUrl = 'ws://' + host + '/api/control?rajcookie=' + encodeURIComponent(rajcookie);
+            addMessage('系统', '正在连接 ' + host + ' ...', 'system');
+            if (!rajcookie) {
+                addMessage('系统', '⚠️ 未检测到外卖系统登录状态，请先在浏览器中登录 Raj-main', 'system');
+            }
 
             try {
                 socket = new WebSocket(wsUrl);
@@ -237,11 +257,6 @@
             socket.send(msg);
             messageInput.value = '';
         }
-
-        // 页面加载自动连接
-        window.addEventListener('load', function() {
-            connectWebSocket();
-        });
 
         // 发送按钮点击事件
         sendBtn.addEventListener('click', sendMessage);
