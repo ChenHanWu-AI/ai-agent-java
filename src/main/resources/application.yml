@@ -1,9 +1,58 @@
-
 langchain4j:
   open-ai:
     chat-model:
-      api-key: sk-a456a98246a8490c9433a28084c5436e
+      api-key: ${DEEPSEEK_API_KEY}
       base-url: https://api.deepseek.com
-      model-name: deepseek-chat
+      model-name: deepseek-v4-pro
+
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  # 应用名称
+  application:
+    name: jagentflow
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/jagentflow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印SQL日志，开发时有用
+    map-underscore-to-camel-case: true  # 数据库下划线转Java驼峰
+  global-config:
+    db-config:
+      id-type: auto  # 主键自增
+      logic-delete-field: deleted  # 逻辑删除字段名
+      logic-delete-value: 1  # 已删除的值
+      logic-not-delete-value: 0  # 未删除的值
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000  # 过期时间：24小时（毫秒）
+  header: Authorization  # 请求头名称
+  token-prefix: Bearer   # 令牌前缀
+
+# 服务器配置
 server:
   port: 8080
+
+# 外卖项目（Raj-main）接口配置
+food-delivery:
+  base-url: http://localhost:8081
+
+# 日志配置
+logging:
+  level:
+    org.example.JAgentFlow: debug  # 你的包名
+    org.springframework.web: info
+    org.springframework.security: info  # 查看Security日志
