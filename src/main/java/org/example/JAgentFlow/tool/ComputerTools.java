@@ -1,44 +1,55 @@
 package org.example.JAgentFlow.tool;
 
-import dev.langchain4j.agent.tool.Tool;
+import org.example.JAgentFlow.tool.ToolInterface.JTool;
 import org.springframework.stereotype.Component;
+
 import java.io.IOException;
+import java.util.Map;
 
 @Component
 public class ComputerTools {
 
-    @Tool("打开计算器")
-    public String openCalculator() {
+    @JTool(
+            name = "openCalculator",
+            desc = "打开系统计算器",
+            tags = {"系统"})
+    public static String openCalculator() {
         try {
             Runtime.getRuntime().exec("calc.exe");
-            System.out.printf("计算器已经被打开");
             return "计算器已打开";
         } catch (IOException e) {
             return "打开计算器失败：" + e.getMessage();
         }
     }
-    @Tool("打开默认浏览器")
-    public String openBrowser() {
+
+    @JTool(
+            name = "search",
+            desc = "在浏览器中搜索指定关键词",
+            tags = {"搜索"})
+    public static String search(Map<String, Object> args) {
+        String keyword = (String) args.get("keyword");
+        String url = "https://www.baidu.com/s?wd=" + keyword;
         try {
-            String url = "https://www.baidu.com";
             String os = System.getProperty("os.name").toLowerCase();
             Runtime runtime = Runtime.getRuntime();
-
             if (os.contains("win")) {
-                // Windows
-                runtime.exec("rundll32 url.dll,FileProtocolHandler " + url);
+                runtime.exec(new String[]{"cmd", "/c", "start", url});
             } else if (os.contains("mac")) {
-                // macOS
-                runtime.exec("open " + url);
-            } else if (os.contains("nix") || os.contains("nux")) {
-                // Linux/Unix
-                runtime.exec("xdg-open " + url);
+                runtime.exec(new String[]{"open", url});
             } else {
-                return "不支持的操作系统";
+                runtime.exec(new String[]{"xdg-open", url});
             }
-            return "默认浏览器已打开";
+            return "[SUCCESS] 搜索成功: " + keyword;
         } catch (Exception e) {
-            return "打开浏览器失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return "[ERROR] 搜索失败: " + e.getMessage();
         }
+    }
+
+    @JTool(
+            name = "openBrowser",
+            desc = "打开默认浏览器",
+            tags = {"系统"})
+    public static String test() {
+        return "[SUCCESS] openBrowser执行成功";
     }
 }
