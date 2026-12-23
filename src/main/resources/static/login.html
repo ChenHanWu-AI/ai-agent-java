@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JagentFlow · AI-Agent Java Framework</title>
+
+    <!-- 引入字体和图标库 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- 引入Vue -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/vue/2.7.14/vue.min.js"></script>
+
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+<!-- 背景动画容器 -->
+<div class="bg-animation">
+    <div class="gradient-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="floating-elements">
+        <div class="element"></div>
+        <div class="element"></div>
+        <div class="element"></div>
+        <div class="element"></div>
+    </div>
+</div>
+
+<!-- 主容器 - 左右分栏，登录在右侧 -->
+<div id="app" class="main-container">
+    <!-- 左侧：项目介绍区域（可滚动） -->
+    <div class="intro-section">
+        <div class="intro-content">
+            <!-- Logo和品牌（移动端显示） -->
+            <div class="mobile-brand">
+                <i class="fas fa-robot"></i>
+                <h1>JagentFlow</h1>
+            </div>
+
+            <!-- 标题 -->
+            <h2 class="intro-title">
+                <i class="fas fa-cube"></i>
+                AI-Agent Java Framework
+            </h2>
+            <p class="intro-description">
+                一个基于 Spring Boot 的 AI 任务编排框架，通过 <span class="highlight">自然语言指令 → 工具选择 → DAG任务调度 → 并发执行</span> 的方式，实现复杂任务自动化。
+            </p>
+            <p class="intro-description">
+                系统结合 <span class="highlight">向量检索 + 大模型解析 + DAG调度引擎</span>，能够将用户的自然语言指令自动转化为结构化任务，并调用 Java 工具库执行。
+            </p>
+
+            <!-- 核心架构图 -->
+            <div class="architecture-section">
+                <h3 class="section-title">
+                    <i class="fas fa-sitemap"></i>
+                    核心架构
+                </h3>
+
+                <div class="flow-diagram">
+                    <!-- 用户输入 -->
+                    <div class="flow-node start-node">
+                        <div class="node-content">
+                            <i class="fas fa-user"></i>
+                            <span>用户输入自然语言指令</span>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- 前置处理器 -->
+                    <div class="flow-node">
+                        <div class="node-header">① 前置处理器</div>
+                        <div class="node-body">
+                            <ul>
+                                <li>语义解析</li>
+                                <li>拆分为标准化子任务</li>
+                                <li>补全隐含意图</li>
+                                <li>生成结构化任务描述</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- 向量检索 -->
+                    <div class="flow-node">
+                        <div class="node-header">② 向量检索</div>
+                        <div class="node-body">
+                            <div class="retrieval-grid">
+                                <div class="grid-item">
+                                    <i class="fas fa-database"></i> 向量数据库
+                                    <div class="sub-text">← 工具库</div>
+                                </div>
+                                <div class="grid-arrow">↓</div>
+                                <div class="grid-item">语义相似度匹配</div>
+                                <div class="grid-arrow">↓</div>
+                                <div class="grid-item highlight-item">Top-K 工具候选集合</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- AI解析器 -->
+                    <div class="flow-node">
+                        <div class="node-header">③ AI解析器</div>
+                        <div class="node-body">
+                            <div class="planner-content">
+                                <div class="planner-item">原始用户指令</div>
+                                <div class="planner-item">候选工具列表</div>
+                                <div class="planner-arrow">↓</div>
+                                <div class="planner-result">结构化任务 JSON</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- 质量检查器（带循环） -->
+                    <div class="flow-node validator-node">
+                        <div class="node-header">④ 质量检查器</div>
+                        <div class="node-body">
+                            <div class="validator-checks">
+                                <span class="check-item">✓ JSON格式完整性</span>
+                                <span class="check-item">✓ 任务逻辑合理性</span>
+                                <span class="check-item">✓ 参数完整性</span>
+                                <span class="check-item">✓ 工具匹配度</span>
+                                <span class="check-item">✓ 与原指令一致性</span>
+                            </div>
+                            <div class="validator-divider"></div>
+                            <div class="validator-result">
+                                <span class="result-badge pass">合格</span>
+                                <span class="result-badge fail">不合格</span>
+                            </div>
+                            <div class="validator-loop">
+                                <i class="fas fa-redo-alt"></i> 不合格返回前置处理器
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- DAG执行 -->
+                    <div class="flow-node end-node">
+                        <div class="node-content">
+                            <i class="fas fa-project-diagram"></i>
+                            DAG 任务编排执行
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结构化任务示例 -->
+            <div class="code-section">
+                <h3 class="section-title">
+                    <i class="fas fa-code"></i>
+                    生成结构化任务 JSON
+                </h3>
+                <pre class="code-block"><code>{
+  "tasks": [
+    {
+      "tool": "queryDatabase",
+      "params": {"table": "orders"},
+      "dependsOn": []
+    },
+    {
+      "tool": "generateReport",
+      "params": {},
+      "dependsOn": ["queryDatabase"]
+    }
+  ]
+}</code></pre>
+            </div>
+
+            <!-- DAG任务编排说明 -->
+            <div class="dag-section">
+                <h3 class="section-title">
+                    <i class="fas fa-diagram-project"></i>
+                    DAG任务编排
+                </h3>
+                <p class="dag-description">
+                    根据任务依赖关系构建 <span class="highlight">有向无环图（DAG）</span>：
+                </p>
+                <ul class="dag-features">
+                    <li><i class="fas fa-check-circle"></i> 自动识别可并发执行任务</li>
+                    <li><i class="fas fa-check-circle"></i> 控制任务依赖顺序</li>
+                    <li><i class="fas fa-check-circle"></i> 传递前序任务执行结果</li>
+                </ul>
+            </div>
+
+            <!-- 工具库说明 -->
+            <div class="tool-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tools"></i>
+                    工具库（Tool Library）
+                </h3>
+                <div class="tool-example">
+                        <pre class="code-block"><code>@Tool(
+  name = "sendWechatMessage",
+  description = "发送微信消息",
+  dependsOn = {"openWechat"}
+)</code></pre>
+                </div>
+                <ul class="tool-features">
+                    <li><i class="fas fa-check-circle"></i> 支持运行时扩展</li>
+                    <li><i class="fas fa-check-circle"></i> 无侵入接入外部系统</li>
+                    <li><i class="fas fa-check-circle"></i> 自动被 AI 识别和调用</li>
+                </ul>
+            </div>
+
+            <!-- 技术特点网格 - 修复版 -->
+            <div class="features-grid">
+                <h3 class="section-title full-width">
+                    <i class="fas fa-star"></i>
+                    技术特点
+                </h3>
+
+                <div class="features-row">
+                    <!-- 第一行 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-puzzle-piece"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>无侵入集成</h4>
+                            <p>只需编写工具适配类，无需修改原系统代码。</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>可扩展工具体系</h4>
+                            <p>新增工具只需添加 Java 类和 @Tool 注解。</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-comment"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>语义驱动</h4>
+                            <p>支持口语化、多意图复杂指令解析。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="features-row">
+                    <!-- 第二行 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-diagram-project"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>任务编排能力</h4>
+                            <p>内置 DAG 调度引擎，自动处理任务依赖与并发。</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fab fa-java"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Java 原生生态</h4>
+                            <p>基于 Spring Boot，可复用企业现有 Java 代码。</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>并发执行</h4>
+                            <p>基于 CompletableFuture 实现高效并发控制。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 适用场景 -->
+            <div class="scenarios-section">
+                <h3 class="section-title">
+                    <i class="fas fa-check-circle"></i>
+                    适用场景
+                </h3>
+                <div class="scenarios-grid">
+                    <div class="scenario-item">
+                        <i class="fas fa-building"></i>
+                        <div class="scenario-content">
+                            <strong>企业运营自动化</strong>
+                            <span>报表生成 · 数据同步 · 自动通知</span>
+                        </div>
+                    </div>
+                    <div class="scenario-item">
+                        <i class="fas fa-server"></i>
+                        <div class="scenario-content">
+                            <strong>IT运维</strong>
+                            <span>日志分析 · 服务器监控 · 故障自动恢复</span>
+                        </div>
+                    </div>
+                    <div class="scenario-item">
+                        <i class="fas fa-user-tie"></i>
+                        <div class="scenario-content">
+                            <strong>个人效率工具</strong>
+                            <span>文件整理 · 信息检索 · 自动提醒</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：登录区域（固定，不滚动） -->
+    <div class="login-section">
+        <div class="login-wrapper">
+            <!-- Logo和品牌区域 -->
+            <div class="brand-section">
+                <div class="logo-wrapper">
+                    <div class="logo-glow"></div>
+                    <i class="fas fa-robot logo-icon"></i>
+                </div>
+                <h1 class="brand-title">JagentFlow</h1>
+                <p class="brand-subtitle">AI-Agent Java Framework</p>
+                <div class="feature-tags">
+                    <span class="tag">Spring Boot</span>
+                    <span class="tag">DAG编排</span>
+                    <span class="tag">向量检索</span>
+                </div>
+            </div>
+
+            <!-- 登录卡片 -->
+            <div class="login-card">
+                <div class="card-header">
+                    <h2>欢迎回来</h2>
+                    <p>登录以使用智能代理平台</p>
+                </div>
+
+                <!-- 登录表单 -->
+                <form @submit.prevent="handleLogin" class="login-form">
+                    <div class="input-group" :class="{ 'focused': focusedField === 'username' }">
+                        <i class="fas fa-user input-icon"></i>
+                        <input
+                                type="text"
+                                v-model="loginForm.username"
+                                @focus="focusedField = 'username'"
+                                @blur="focusedField = null"
+                                placeholder="用户名"
+                                required
+                        >
+                    </div>
+
+                    <div class="input-group" :class="{ 'focused': focusedField === 'password' }">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input
+                                :type="showPassword ? 'text' : 'password'"
+                                v-model="loginForm.password"
+                                @focus="focusedField = 'password'"
+                                @blur="focusedField = null"
+                                placeholder="密码"
+                                required
+                        >
+                        <i
+                                class="fas"
+                                :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+                                @click="togglePassword"
+                        ></i>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" v-model="loginForm.remember">
+                            <span class="checkmark"></span>
+                            <span class="remember-text">记住我</span>
+                        </label>
+                        <a href="#" class="forgot-link">忘记密码?</a>
+                    </div>
+
+                    <button type="submit" class="login-btn" :disabled="loading">
+                        <span v-if="!loading">登 录</span>
+                        <div v-else class="loader"></div>
+                    </button>
+                </form>
+
+                <!-- 第三方登录 -->
+                <div class="social-login">
+                    <div class="divider">
+                        <span>或使用其他方式登录</span>
+                    </div>
+                    <div class="social-icons">
+                        <button class="social-btn github">
+                            <i class="fab fa-github"></i>
+                        </button>
+                        <button class="social-btn google">
+                            <i class="fab fa-google"></i>
+                        </button>
+                        <button class="social-btn microsoft">
+                            <i class="fab fa-microsoft"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 注册提示 -->
+                <div class="register-prompt">
+                    还没有账号？ <a href="#" class="register-link">立即注册</a>
+                </div>
+            </div>
+
+            <!-- 系统状态（移动端隐藏） -->
+            <div class="system-status desktop-only">
+                <i class="fas fa-circle status-dot"></i>
+                <span>系统状态: 正常运行</span>
+                <span class="status-time">v2.1.0 · 2024</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入自定义JS -->
+<script src="js/login.js"></script>
+</body>
+</html>
