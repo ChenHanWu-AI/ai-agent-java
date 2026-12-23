@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Security 登录测试</title>
+</head>
+
+<body>
+
+<h2>登录</h2>
+
+用户名：
+<input id="username" value="admin">
+<br><br>
+
+密码：
+<input id="password" type="password" value="123456">
+<br><br>
+
+<button onclick="login()">登录</button>
+
+<h3>登录结果</h3>
+<pre id="loginResult"></pre>
+
+<hr>
+
+<button onclick="testAuth()">测试是否已登录</button>
+
+<h3>认证结果</h3>
+<pre id="authResult"></pre>
+
+
+<script>
+
+    async function login(){
+
+        const username = document.getElementById("username").value
+        const password = document.getElementById("password").value
+
+        const response = await fetch("/auth/login",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            // ⭐关键：允许Cookie
+            credentials:"include",
+
+            body:JSON.stringify({
+                username:username,
+                password:password
+            })
+        })
+
+        const text = await response.text()
+
+        document.getElementById("loginResult").innerText = text
+    }
+
+
+
+    async function testAuth(){
+
+        const response = await fetch("/auth/test",{
+
+            method:"GET",
+
+            // ⭐关键：携带Cookie
+            credentials:"include"
+        })
+
+        const text = await response.text()
+
+        document.getElementById("authResult").innerText = text
+    }
+
+</script>
+
+</body>
+</html>
